@@ -34,7 +34,7 @@
   <!-- System.Text.Json is in the net10.0 shared framework; .NET Framework needs the package. Test
        scope only: a consumer of the library inherits nothing from this project. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net481'">
-    <PackageReference Include="System.Text.Json" Version="10.0.12" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 

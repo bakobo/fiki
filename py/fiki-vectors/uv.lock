@@ -299,7 +299,7 @@ wheels = [
 
 [[package]]
 name = "fiki"
-version = "0.10.0"
+version = "0.11.0"
 source = { editable = "../" }
 dependencies = [
     { name = "cryptography" },
@@ -320,7 +320,7 @@ dev = [
 
 [[package]]
 name = "fiki-vectors"
-version = "0.10.0"
+version = "0.11.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]
