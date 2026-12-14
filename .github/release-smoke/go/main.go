@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 
@@ -96,7 +97,7 @@ func main() {
 				Method, URL string
 				Headers     map[string]string
 			} `json:"request"`
-			Now      int64 `json:"now"`
+			Now      float64 `json:"now"`
 			Expected struct {
 				Keyid string `json:"keyid"`
 			} `json:"expected"`
@@ -119,7 +120,7 @@ func main() {
 			continue
 		}
 		verdict, err := fiki.VerifyRequest(c.Request.Method, c.Request.URL, c.Request.Headers, fiki.VerifyOptions{
-			MaxAge: &keri.Policy.MaxAge, Skew: &keri.Policy.Skew, Now: c.Now, Resolve: resolve,
+			MaxAge: &keri.Policy.MaxAge, Skew: &keri.Policy.Skew, Now: int64(math.Floor(c.Now)), Resolve: resolve,
 			Minimum: fiki.RequestMinimum, Authorities: []string{"keria.example.com"},
 		})
 		must(err)
