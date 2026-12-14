@@ -565,7 +565,7 @@ LISTED = ["@method", "@authority", "@path", "@query", "x-tag", "set-cookie"]
 
 def _signed_over_joined():
     """Signed over the joined strings, as RFC 9421 section 2.1 combines several field lines."""
-    return signed(method="GET", body=None, covered=LISTED,
+    return signed(method="GET", body=None, covered=LISTED, created=SIGNED_AT,
                   headers={"X-Tag": "a=1, b=2", "Set-Cookie": "s=1, t=2"})
 
 
@@ -582,7 +582,8 @@ def test_a_header_given_as_a_list_verifies_against_its_joined_value(shape):
 
 def test_a_header_given_as_a_list_is_signed_as_its_joined_value():
     _, joined = _signed_over_joined()
-    _, listed = signed(method="GET", body=None, covered=LISTED,
+    # Both pin created: signing at the clock would differ whenever the two calls straddle a second.
+    _, listed = signed(method="GET", body=None, covered=LISTED, created=SIGNED_AT,
                        headers={"X-Tag": ["a=1", "b=2"], "Set-Cookie": ["s=1", "t=2"]})
     assert listed["Signature"] == joined["Signature"]
 
