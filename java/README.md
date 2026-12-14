@@ -11,25 +11,17 @@ mvn test
 
 ## Using it from your own project
 
-The Java port is not on Maven Central yet, so build it and install it into your local Maven repository:
-
-```sh
-git clone https://github.com/bakobo/fiki
-cd fiki/java
-mvn install
-```
-
-Then depend on it as you would on any other artifact. With Maven:
+The Java port is published to Maven Central as `com.bakobo:fiki`. With Maven:
 
 ```xml
 <dependency>
   <groupId>com.bakobo</groupId>
   <artifactId>fiki</artifactId>
-  <version>0.10.0</version>
+  <version>0.11.0</version>
 </dependency>
 ```
 
-With Gradle, add `mavenLocal()` to `repositories` and `implementation("com.bakobo:fiki:0.10.0")` to `dependencies`. The artifact has no runtime dependencies, so nothing else comes with it.
+With Gradle, add `implementation("com.bakobo:fiki:0.11.0")` to `dependencies`, with `mavenCentral()` in `repositories`. The artifact has no runtime dependencies, so nothing else comes with it. To build it from a clone instead, run `mvn install` in `java/` and add `mavenLocal()` to Gradle's `repositories`.
 
 ## Signing a request
 
