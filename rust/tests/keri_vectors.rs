@@ -139,7 +139,7 @@ const CASE_COUNTS: [(&str, usize); 5] = [
     ("rfc9421.json", 1),
     ("requests.json", 25),
     ("responses.json", 4),
-    ("refusals.json", 78),
+    ("refusals.json", 95),
     ("legacy.json", 12),
 ];
 
@@ -506,7 +506,7 @@ fn expected_base(
 #[test]
 fn this_port_satisfies_the_keri_vectors_format_it_is_running() {
     // The same guard @4fhrre0m gives the shared set, against its own number (@8vwrexxc).
-    assert_eq!(KERI_VECTORS_FORMAT, 8);
+    assert_eq!(KERI_VECTORS_FORMAT, 9);
     for name in FILES {
         let data = load(name);
         assert_eq!(data["keri_vectors_format"], KERI_VECTORS_FORMAT, "{name}");
@@ -520,15 +520,15 @@ fn each_file_names_the_published_profile_it_pins() {
     let doc = fs::read_to_string(format!("{}/docs/keri-profile.md", root())).unwrap();
     for name in FILES {
         let profile = &load(name)["profile"];
-        assert_eq!(profile["version"], "1.2", "{name}");
+        assert_eq!(profile["version"], "1.2.1", "{name}");
         assert_eq!(
             profile["where"],
-            "https://github.com/bakobo/fiki/blob/keri-profile-v1.2/docs/keri-profile.md"
+            "https://github.com/bakobo/fiki/blob/keri-profile-v1.2.1/docs/keri-profile.md"
         );
         let title = profile["title"].as_str().unwrap();
         let date = profile["date"].as_str().unwrap();
         assert!(
-            doc.starts_with(&format!("# {title}\n\nVersion 1.2, {date}.")),
+            doc.starts_with(&format!("# {title}\n\nVersion 1.2.1, {date}.")),
             "{name}"
         );
     }
