@@ -63,13 +63,13 @@ class KeriVectorsTest {
     private static final Map<String, String> CODES = codes();
 
     /*
-     * The number of cases in each file at keri_vectors_format 8, read from the files once when these constants
+     * The number of cases in each file at keri_vectors_format 9, read from the files once when these constants
      * were written and never at test time (tick 7xbw, T8); rfc9421.json's one case is asserted where
      * it is read.
      */
     private static final int REQUESTS_CASES = 25;
     private static final int RESPONSES_CASES = 4;
-    private static final int REFUSALS_CASES = 78;
+    private static final int REFUSALS_CASES = 95;
     private static final int LEGACY_CASES = 12;
 
     private static JsonNode load(String name) throws Exception {
@@ -272,12 +272,12 @@ class KeriVectorsTest {
     Stream<DynamicTest> eachFileNamesThePublishedProfileItPins() {
         return FILES.stream().map(name -> DynamicTest.dynamicTest(name, () -> {
             JsonNode profile = load(name).get("profile");
-            assertEquals("1.2", profile.get("version").asText());
+            assertEquals("1.2.1", profile.get("version").asText());
             assertTrue(profile.get("version").isTextual());
-            assertEquals("https://github.com/bakobo/fiki/blob/keri-profile-v1.2/docs/keri-profile.md",
+            assertEquals("https://github.com/bakobo/fiki/blob/keri-profile-v1.2.1/docs/keri-profile.md",
                     profile.get("where").asText());
             String doc = Files.readString(new File("../docs/keri-profile.md").toPath(), StandardCharsets.UTF_8);
-            assertTrue(doc.startsWith("# " + profile.get("title").asText() + "\n\nVersion 1.2, "
+            assertTrue(doc.startsWith("# " + profile.get("title").asText() + "\n\nVersion 1.2.1, "
                     + profile.get("date").asText() + "."));
         }));
     }
