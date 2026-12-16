@@ -17,11 +17,11 @@ The Java port is published to Maven Central as `com.bakobo:fiki`. With Maven:
 <dependency>
   <groupId>com.bakobo</groupId>
   <artifactId>fiki</artifactId>
-  <version>0.11.0</version>
+  <version>0.11.1</version>
 </dependency>
 ```
 
-With Gradle, add `implementation("com.bakobo:fiki:0.11.0")` to `dependencies`, with `mavenCentral()` in `repositories`. The artifact has no runtime dependencies, so nothing else comes with it. To build it from a clone instead, run `mvn install` in `java/` and add `mavenLocal()` to Gradle's `repositories`.
+With Gradle, add `implementation("com.bakobo:fiki:0.11.1")` to `dependencies`, with `mavenCentral()` in `repositories`. The artifact has no runtime dependencies, so nothing else comes with it. To build it from a clone instead, run `mvn install` in `java/` and add `mavenLocal()` to Gradle's `repositories`.
 
 ## Signing a request
 

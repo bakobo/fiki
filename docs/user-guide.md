@@ -37,14 +37,14 @@ Three consequences worth knowing before you wire it in.
 
 | Language | Install |
 |---|---|
-| Python 3.11+ | `pip install fiki==0.11.0` |
-| JavaScript, Node 20+ or a browser | `npm install @bakobo/fiki@0.11.0` |
-| Go 1.22+ | `go get github.com/bakobo/fiki/go@v0.11.0` |
-| Rust 1.75+ | `cargo add fiki@0.11.0` |
-| C#, .NET 10 or .NET Framework 4.8.1 | `dotnet add package Bakobo.Fiki --version 0.11.0` |
-| Java 17+ | `com.bakobo:fiki:0.11.0` from Maven Central, as [java/README.md](../java/README.md#using-it-from-your-own-project) describes |
+| Python 3.11+ | `pip install fiki==0.11.1` |
+| JavaScript, Node 20+ or a browser | `npm install @bakobo/fiki@0.11.1` |
+| Go 1.22+ | `go get github.com/bakobo/fiki/go@v0.11.1` |
+| Rust 1.75+ | `cargo add fiki@0.11.1` |
+| C#, .NET 10 or .NET Framework 4.8.1 | `dotnet add package Bakobo.Fiki --version 0.11.1` |
+| Java 17+ | `com.bakobo:fiki:0.11.1` from Maven Central, as [java/README.md](../java/README.md#using-it-from-your-own-project) describes |
 
-This guide describes the default branch: vectors format 4, keri vectors format 9 and key vectors format 1. 0.11.0 matches it except that it satisfies keri vectors format 8, which pins version 1.2 of the KERI profile and lacks the response refusals of version 1.2.1; no port's library behaves differently between the two, since 1.2.1 changes no rule. A release that satisfies an earlier format behaves differently in ways this guide does not describe; the [README](../README.md#versions-and-which-ones-interoperate) lists which release satisfies which.
+This guide describes the default branch: vectors format 4, keri vectors format 9 and key vectors format 1. 0.11.1 matches it on all three. A release that satisfies an earlier format behaves differently in ways this guide does not describe; the [README](../README.md#versions-and-which-ones-interoperate) lists which release satisfies which.
 
 ## Signing a request
 
