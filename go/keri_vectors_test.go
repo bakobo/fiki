@@ -148,7 +148,7 @@ var keriCounts = map[string]int{
 	"keri/rfc9421.json":   1,
 	"keri/requests.json":  25,
 	"keri/responses.json": 4,
-	"keri/refusals.json":  78,
+	"keri/refusals.json":  95,
 	"keri/legacy.json":    12,
 }
 
@@ -375,10 +375,10 @@ func TestEachKeriFileNamesThePublishedProfileItPins(t *testing.T) {
 			if err := json.Unmarshal(loadKeri(t, name).Profile, &profile); err != nil {
 				t.Fatal(err)
 			}
-			if profile.Version != "1.2" || profile.Where != "https://github.com/bakobo/fiki/blob/keri-profile-v1.2/docs/keri-profile.md" {
+			if profile.Version != "1.2.1" || profile.Where != "https://github.com/bakobo/fiki/blob/keri-profile-v1.2.1/docs/keri-profile.md" {
 				t.Errorf("profile = %+v", profile)
 			}
-			if !strings.HasPrefix(string(doc), "# "+profile.Title+"\n\nVersion 1.2, "+profile.Date+".") {
+			if !strings.HasPrefix(string(doc), "# "+profile.Title+"\n\nVersion 1.2.1, "+profile.Date+".") {
 				t.Errorf("docs/keri-profile.md is not version 1.2 of %q", profile.Title)
 			}
 		})

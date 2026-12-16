@@ -65,7 +65,7 @@ COUNTS = {
     "rfc9421.json": 1,
     "requests.json": 25,
     "responses.json": 4,
-    "refusals.json": 78,
+    "refusals.json": 95,
     "legacy.json": 12,
 }
 
@@ -201,12 +201,12 @@ def test_this_port_satisfies_the_keri_vectors_format_it_is_running(name):
 def test_each_file_names_the_published_profile_it_pins(name):
     """The contract is a document anyone can read, beside these files (@997vxdu7)."""
     profile = load(name)["profile"]
-    assert profile["version"] == "1.2"
+    assert profile["version"] == "1.2.1"
     assert profile["where"] == (
-        "https://github.com/bakobo/fiki/blob/keri-profile-v1.2/docs/keri-profile.md")
+        "https://github.com/bakobo/fiki/blob/keri-profile-v1.2.1/docs/keri-profile.md")
     doc = KERI.parents[1] / "docs" / "keri-profile.md"
     assert doc.read_text(encoding="utf-8").startswith(
-        f"# {profile['title']}\n\nVersion 1.2, {profile['date']}.")
+        f"# {profile['title']}\n\nVersion 1.2.1, {profile['date']}.")
 
 
 @pytest.mark.parametrize("name", ["requests.json", "responses.json", "refusals.json"])
@@ -271,6 +271,19 @@ def test_every_refusal_names_a_profile_code_and_every_profile_code_is_exercised(
     named = {case["error"] for case in data["cases"]}
     assert named == set(data["codes"])
     assert set(CODES.values()) <= named
+
+
+def test_every_code_is_exercised_on_each_kind_of_message_that_can_raise_it():
+    """Profile 1.2.1 section 10 (@3mp9r3e7): a verifier of only one kind of message still meets
+    every code it can raise. Only a response raises unauthenticated and mode-mismatch, and only a
+    signer raises uncovered-body; every other code is reachable on both kinds."""
+    data = load("refusals.json")
+    by_kind = {}
+    for case in data["cases"]:
+        by_kind.setdefault(case["kind"], set()).add(case["error"])
+    codes = set(data["codes"])
+    assert by_kind["request"] == codes - {"unauthenticated", "mode-mismatch", "uncovered-body"}
+    assert by_kind["response"] == codes - {"uncovered-body"}
 
 
 def test_every_fiki_error_has_a_profile_code():

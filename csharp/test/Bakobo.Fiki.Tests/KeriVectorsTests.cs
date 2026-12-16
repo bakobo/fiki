@@ -74,11 +74,11 @@ namespace Bakobo.Fiki.Tests
 
         public static IEnumerable<object[]> LegacyCases() => Ids("legacy.json");
 
-        // Cases per file at keri_vectors_format 8, read from the files once and never at test time (tick
+        // Cases per file at keri_vectors_format 9, read from the files once and never at test time (tick
         // 7xbw, review T8). rfc9421.json's one case is the RFC's own, run by name below.
         private static readonly Dictionary<string, int> Pinned = new Dictionary<string, int>
         {
-            { "rfc9421.json", 1 }, { "requests.json", 25 }, { "responses.json", 4 }, { "refusals.json", 78 }, { "legacy.json", 12 },
+            { "rfc9421.json", 1 }, { "requests.json", 25 }, { "responses.json", 4 }, { "refusals.json", 95 }, { "legacy.json", 12 },
         };
 
         private static readonly Dictionary<string, Func<IEnumerable<object[]>>> Sources = new Dictionary<string, Func<IEnumerable<object[]>>>
@@ -289,11 +289,11 @@ namespace Bakobo.Fiki.Tests
         {
             // The contract is a document anyone can read, beside these files (@997vxdu7).
             var profile = Load(name).GetProperty("profile");
-            Assert.Equal("1.2", profile.GetProperty("version").GetString());
-            Assert.Equal("https://github.com/bakobo/fiki/blob/keri-profile-v1.2/docs/keri-profile.md", profile.GetProperty("where").GetString());
+            Assert.Equal("1.2.1", profile.GetProperty("version").GetString());
+            Assert.Equal("https://github.com/bakobo/fiki/blob/keri-profile-v1.2.1/docs/keri-profile.md", profile.GetProperty("where").GetString());
             var doc = File.ReadAllText(Repo.PathTo("docs", "keri-profile.md")).Replace("\r\n", "\n");
             Assert.StartsWith(
-                $"# {profile.GetProperty("title").GetString()}\n\nVersion 1.2, {profile.GetProperty("date").GetString()}.",
+                $"# {profile.GetProperty("title").GetString()}\n\nVersion 1.2.1, {profile.GetProperty("date").GetString()}.",
                 doc, StringComparison.Ordinal);
         }
 

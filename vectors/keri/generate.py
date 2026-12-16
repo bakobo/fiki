@@ -3,7 +3,7 @@
 
 Run from the repository root: ``python3 vectors/keri/generate.py``.
 
-The contract is the KERI profile of RFC 9421 HTTP Message Signatures, version 1.2 of 2026-11-12,
+The contract is the KERI profile of RFC 9421 HTTP Message Signatures, version 1.2.1 of 2026-12-16,
 published beside these files at docs/keri-profile.md (``this.i`` @997vxdu7),
 which keripy, KERIA and signify-ts implement for WebOfTrust/keripy#1669. fiki generates these
 because it shares no code with any of them; the profile's own oracle section asks for exactly
@@ -73,7 +73,9 @@ from fiki.messages import content_digest  # noqa: E402
 # Format 7 is profile version 1.1 (@2wdtp6md): legacy.json's multi-key cases and their key states.
 # Format 8 is profile version 1.2 (@7ve9r2c6): legacy mode's sufficient_keys, and a case for each
 # disagreement the 2026-11-11 review found.
-KERI_VECTORS_FORMAT = 8
+# Format 9 is profile version 1.2.1 (@3mp9r3e7): a response refusal for each code a response
+# verifier can raise, so a client that verifies no requests still meets every one of them.
+KERI_VECTORS_FORMAT = 9
 
 # fiki's classes to the profile's section 9 codes. The vectors name codes, never classes, because
 # signify-ts will not reproduce fiki's taxonomy. MissingKey has no code of its own in the profile:
@@ -127,9 +129,9 @@ BODY = '{"name": "alice", "salt": "0ACDEyMzQ1Njc4OWFiY2RlZg"}'
 
 PROFILE = {
     "title": "KERI profile of RFC 9421 HTTP Message Signatures",
-    "version": "1.2",
-    "date": "2026-11-12",
-    "where": "https://github.com/bakobo/fiki/blob/keri-profile-v1.2/docs/keri-profile.md",
+    "version": "1.2.1",
+    "date": "2026-12-16",
+    "where": "https://github.com/bakobo/fiki/blob/keri-profile-v1.2.1/docs/keri-profile.md",
     "rules": "Canonical mode only. Refusals are named by the profile's section 9 codes. A "
              "verifier runs its checks in section 9's order and reports the first that fails, so "
              "every case has exactly one correct code. A refusal case carries one defect unless "
@@ -496,13 +498,29 @@ def attach(headers: dict, base: bytes, signature: bytes) -> None:
 
 
 def signed_response(case_id, request, *, status=200, body='{"done": true}', headers=None,
-                    covered=None, key=None, keyid=AGENT_AID, minimum=RESPONSE_MINIMUM):
+                    covered=None, key=None, keyid=AGENT_AID, minimum=RESPONSE_MINIMUM,
+                    expires=None, unchecked=False):
+    """A response signed as KERIA would sign it.
+
+    ``unchecked`` signs over the base directly, keeping the Content-Digest the case supplies,
+    which sign_response would replace with the body's own; the covered list is the response
+    minimum, the response's content-digest, and the request's (@3mp9r3e7).
+    """
+    key = key or SIGNERS[keyid]
     sending = dict(headers or {})
-    sending.update(sign_response(
-        key=key or SIGNERS[keyid], status=status, request=as_request(request),
-        headers=dict(sending), body=body_bytes(body), covered=covered, created=AT, label=LABEL,
-        nonce=nonce(case_id), keyid=keyid, minimum=minimum,
-    ))
+    if unchecked:
+        covered = ["@status", req("@method"), req("@path"), req("@query"), "content-digest",
+                   req("content-digest")]
+        base = response_signature_base(status=status, headers=sending,
+                                       request=as_request(request), covered=covered, created=AT,
+                                       keyid=keyid, alg="ed25519", nonce=nonce(case_id))
+        attach(sending, base, key.sign(base))
+    else:
+        sending.update(sign_response(
+            key=key, status=status, request=as_request(request), headers=dict(sending),
+            body=body_bytes(body), covered=covered, created=AT, expires=expires, label=LABEL,
+            nonce=nonce(case_id), keyid=keyid, minimum=minimum,
+        ))
     return {"status": status, "headers": sending, "body": body}
 
 
@@ -1185,6 +1203,90 @@ def refusals():
             note="Two defects: response content without a covered content-digest, and a status "
                  "changed in transit. A response is judged by its content at the covered list, "
                  "before the signature, so this is insufficient-coverage (profile section 9).")
+
+    # keri_vectors_format 9, profile 1.2.1 (@3mp9r3e7): a response case for each code that had
+    # only request cases, so a client verifying responses alone meets every code it can raise.
+    # Each names the agent as the AID expected, so that it reaches the check under test.
+    def respond_with(**headers):
+        return {**answer, "headers": {**answer["headers"], **headers}}
+
+    respond("response-without-signature-input", "missing-signature-input", asked,
+            without(answer, "Signature-Input"),
+            note="A signed response whose Signature-Input header is absent.")
+    respond("response-with-an-unparsable-signature", "malformed-signature", asked,
+            respond_with(Signature="(((("),
+            note="A response Signature that is neither an RFC 8941 dictionary nor the legacy "
+                 "form. A legacy Signature on a response would be mode-mismatch instead "
+                 "(profile section 9).")
+    respond("response-with-an-unparsable-signature-input", "malformed-signature-input", asked,
+            respond_with(**{"Signature-Input": "(((("}),
+            note="A response Signature-Input that does not parse.")
+    respond("response-with-a-decimal-created", "malformed-signature-input", asked,
+            tamper(answer, "Signature-Input", f"created={AT}", f"created={AT}.0"),
+            note="A response's created as an RFC 8941 Decimal with a zero fraction. It is not an "
+                 "Integer, and a client must not read it as the whole number it equals (profile "
+                 "section 4).")
+    inputs, signatures = answer["headers"]["Signature-Input"], answer["headers"]["Signature"]
+    respond("response-with-two-labels", "malformed-signature-label", asked,
+            respond_with(**{"Signature-Input": "other=" + inputs.split("=", 1)[1] + ", " + inputs,
+                            "Signature": "other=" + signatures.split("=", 1)[1] + ", "
+                                         + signatures}),
+            note="A response carrying two signatures, under the same two labels in both "
+                 "headers. Canonical mode carries exactly one.")
+    respond("response-labels-differ", "missing-signature-label", asked,
+            tamper(answer, "Signature", f"{LABEL}=", "other="),
+            note="A response whose Signature and Signature-Input name different labels.")
+    respond("response-signature-not-64-bytes", "malformed-signature-value", asked,
+            respond_with(Signature=f"{LABEL}=:{base64.b64encode(bytes(32)).decode()}:"),
+            note="A 32-byte byte sequence where a response's 64-byte Ed25519 signature belongs.")
+    add("response-from-an-agent-of-either-of-two-keys", "unsupported-signer", asked,
+        signed_response("response-from-an-agent-of-either-of-two-keys", asked, keyid=EITHER_AID),
+        policy={"expected_keyid": EITHER_AID},
+        note="The response comes from the AID expected, whose key state is threshold 1 over two "
+             "keys: either alone suffices, so there is no single effective signer (profile R4). "
+             "Signed by the first key.")
+    add("response-from-a-two-of-three-agent", "unsupported-signer", asked,
+        signed_response("response-from-a-two-of-three-agent", asked, keyid=TWO_OF_THREE_AID),
+        policy={"expected_keyid": TWO_OF_THREE_AID},
+        note="The response comes from the AID expected, a 2-of-3 group in which no one key "
+             "suffices (profile R4). Signed by the first key.")
+    respond("response-with-an-unsupported-algorithm", "unsupported-algorithm", asked,
+            tamper(answer, "Signature-Input", 'alg="ed25519"', 'alg="rsa-pss-sha512"'),
+            note="A response from the AID expected whose alg is present and not ed25519.")
+    respond("response-covered-field-absent", "missing-component", asked, without(
+        signed_response("response-covered-field-absent", asked,
+                        headers={"Content-Type": "application/json"},
+                        covered=["@status", req("@method"), req("@path"), req("@query"),
+                                 "content-type", "content-digest", req("content-digest")]),
+        "Content-Type"),
+        note="A covered response field is absent from the response; never skipped.")
+    respond("response-covers-a-request-field-the-request-lacks", "missing-component",
+            without(asked, "Content-Digest"), answer,
+            note="The response covers \"content-digest\";req and the request handed to the "
+                 "client carries no Content-Digest. Only a response names a field of another "
+                 "message.")
+    respond("response-stale-boundary-outside", "signature-stale", asked, answer,
+            now=AT + MAX_AGE + SKEW + 1,
+            note="A response whose created is one second before now - max_age - skew. Freshness "
+                 "applies to responses a client verifies (profile section 6).")
+    respond("response-future-boundary-outside", "signature-stale", asked, answer,
+            now=AT - SKEW - 1,
+            note="A response whose created is one second after now + skew (profile section 6).")
+    respond("response-expires-boundary-outside", "signature-expired", asked,
+            signed_response("response-expires-boundary-outside", asked, expires=AT + 100),
+            now=AT + 100 + SKEW + 1,
+            note="A response whose expires is one second before now - skew.")
+    respond("response-digest-with-no-recognized-algorithm", "malformed-digest", asked,
+            signed_response("response-digest-with-no-recognized-algorithm", asked,
+                            headers={"Content-Digest": "x-unknown=:AAAA:"}, unchecked=True),
+            note="A response Content-Digest with no sha-256 or sha-512 member: an error, not a "
+                 "pass.")
+    respond("response-body-swapped-and-stale", "signature-stale", asked,
+            {**answer, "body": '{"done": false}'}, now=AT + MAX_AGE + SKEW + 1,
+            note="Two defects: the response body was replaced, and created is one second past "
+                 "the stale boundary. A client holds a response's content from the start, but "
+                 "the body stage still runs after freshness, so this is signature-stale and not "
+                 "digest-mismatch (profile section 9).")
 
     # Mode (section 8). Carried as data: fiki has no legacy parser, so it cannot tell a legacy
     # header from a malformed one, and it never sends a legacy request.

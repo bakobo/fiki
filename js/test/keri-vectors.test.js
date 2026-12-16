@@ -189,7 +189,7 @@ describe('the KERI vectors format', () => {
       // The same guard @4fhrre0m gives the shared set, against its own number.
       const data = load(name);
       assert.equal(data.keri_vectors_format, KERI_VECTORS_FORMAT);
-      assert.equal(KERI_VECTORS_FORMAT, 8);
+      assert.equal(KERI_VECTORS_FORMAT, 9);
       assert.ok(!('vectors_format' in data));
       assert.ok(data.cases.length > 0);
     });
@@ -197,10 +197,10 @@ describe('the KERI vectors format', () => {
     it(`${name} names the published profile it pins`, () => {
       // The contract is a document anyone can read, beside these files (@997vxdu7).
       const { profile } = load(name);
-      assert.equal(profile.version, '1.2');
-      assert.equal(profile.where, 'https://github.com/bakobo/fiki/blob/keri-profile-v1.2/docs/keri-profile.md');
+      assert.equal(profile.version, '1.2.1');
+      assert.equal(profile.where, 'https://github.com/bakobo/fiki/blob/keri-profile-v1.2.1/docs/keri-profile.md');
       const doc = readFileSync(new URL('../../docs/keri-profile.md', import.meta.url), 'utf8');
-      assert.ok(doc.startsWith(`# ${profile.title}\n\nVersion 1.2, ${profile.date}.`));
+      assert.ok(doc.startsWith(`# ${profile.title}\n\nVersion 1.2.1, ${profile.date}.`));
     });
   }
 
@@ -461,10 +461,10 @@ describe('the legacy material', () => {
   }
 });
 
-// Read once from the files at keri_vectors_format 8, never at test time, so a file that loses cases fails.
+// Read once from the files at keri_vectors_format 9, never at test time, so a file that loses cases fails.
 const CASES = {
   'legacy.json': 12,
-  'refusals.json': 78,
+  'refusals.json': 95,
   'requests.json': 25,
   'responses.json': 4,
   'rfc9421.json': 1,
